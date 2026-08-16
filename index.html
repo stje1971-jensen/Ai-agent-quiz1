@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hvor klar er du til at bruge AI-agenter i din hverdag?</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1d2433;
+      --muted: #5b6475;
+      --primary: #2457d6;
+      --primary-dark: #193e9c;
+      --success: #16794f;
+      --success-bg: #e9f7f0;
+      --warning: #9a6500;
+      --warning-bg: #fff5d9;
+      --error: #a83232;
+      --error-bg: #fdecec;
+      --border: #d9e0ea;
+      --shadow: 0 12px 30px rgba(27, 39, 65, 0.08);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #eef3ff 0%, var(--bg) 30%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      width: min(900px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 48px 0 64px;
+    }
+
+    .hero,
+    .quiz-card,
+    .result-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(217, 224, 234, 0.8);
+    }
+
+    .hero {
+      padding: 36px;
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      line-height: 1.12;
+      margin: 0 0 18px;
+    }
+
+    h2 {
+      font-size: clamp(1.35rem, 3vw, 2rem);
+      line-height: 1.25;
+      margin-top: 0;
+    }
+
+    h3 {
+      margin-bottom: 8px;
+    }
+
+    p {
+      margin-top: 0;
+    }
+
+    .lead {
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: 70ch;
+    }
+
+    .progress-wrap {
+      margin-top: 28px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: #e7ecf3;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: var(--primary);
+      transition: width 0.35s ease;
+    }
+
+    .quiz-card {
+      padding: 32px;
+    }
+
+    .question-number {
+      color: var(--primary);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .answers {
+      display: grid;
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .answer-btn {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      text-align: left;
+      padding: 16px 18px;
+      border-radius: 14px;
+      cursor: pointer;
+      font: inherit;
+      transition: 0.18s ease;
+    }
+
+    .answer-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 14px rgba(36, 87, 214, 0.08);
+    }
+
+    .answer-btn:disabled {
+      cursor: default;
+      opacity: 0.82;
+    }
+
+    .answer-btn.selected {
+      border: 2px solid var(--primary);
+      background: #f3f6ff;
+    }
+
+    .answer-letter {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #edf1f7;
+      font-weight: 700;
+      margin-right: 10px;
+    }
+
+    .feedback {
+      margin-top: 24px;
+      padding: 18px;
+      border-radius: 14px;
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.good {
+      background: var(--success-bg);
+      border: 1px solid #bde7d1;
+      color: #115c3d;
+    }
+
+    .feedback.partial {
+      background: var(--warning-bg);
+      border: 1px solid #f0d78f;
+      color: #755000;
+    }
+
+    .feedback.bad {
+      background: var(--error-bg);
+      border: 1px solid #efc6c6;
+      color: #7f2626;
+    }
+
+    .feedback strong {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 24px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 0;
+      border-radius: 12px;
+      padding: 13px 20px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #eef2f7;
+      color: var(--text);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .result-card {
+      padding: 36px;
+    }
+
+    .score-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #edf3ff;
+      color: var(--primary-dark);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .result-section {
+      border-top: 1px solid var(--border);
+      margin-top: 26px;
+      padding-top: 24px;
+    }
+
+    ol, ul {
+      padding-left: 1.35rem;
+    }
+
+    .prompt-box {
+      background: #f7f9fc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.93rem;
+      overflow-x: auto;
+    }
+
+    .copy-status {
+      color: var(--success);
+      font-size: 0.9rem;
+      margin-top: 8px;
+      min-height: 1.4em;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        width: min(100% - 20px, 900px);
+        padding: 20px 0 36px;
+      }
+
+      .hero,
+      .quiz-card,
+      .result-card {
+        padding: 22px;
+        border-radius: 14px;
+      }
+
+      .actions {
+        justify-content: stretch;
+      }
+
+      .actions .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero" id="intro">
+      <span class="eyebrow">Interaktiv læringsquiz</span>
+      <h1>Hvor klar er du til at bruge AI-agenter i din hverdag?</h1>
+      <p class="lead">
+        AI-agenter kan hjælpe dig med mere end at besvare enkelte spørgsmål. De kan blandt andet
+        planlægge opgaver, undersøge information, følge faste arbejdsgange og hjælpe dig med at nå et konkret mål.
+      </p>
+      <p class="lead">
+        Denne quiz hjælper dig med at vurdere, hvor klar du er til at bruge AI-agenter i din hverdag.
+        Vælg det svar, der bedst beskriver din forståelse. Efter hvert svar får du en kort forklaring.
+        Til sidst får du en samlet vurdering og forslag til dit næste skridt.
+      </p>
+      <button class="btn btn-primary" id="startBtn">Start quizzen</button>
+    </section>
+
+    <section id="quizArea" class="hidden">
+      <div class="progress-wrap" aria-label="Fremdrift">
+        <div class="progress-meta">
+          <span id="progressText">Spørgsmål 1 af 5</span>
+          <span id="scoreText">Point: 0</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+      </div>
+
+      <article class="quiz-card" aria-live="polite">
+        <div class="question-number" id="questionNumber"></div>
+        <h2 id="questionText"></h2>
+        <div class="answers" id="answers"></div>
+        <div class="feedback" id="feedback"></div>
+        <div class="actions">
+          <button class="btn btn-primary hidden" id="nextBtn">Næste spørgsmål</button>
+        </div>
+      </article>
+    </section>
+
+    <section id="resultArea" class="result-card hidden" aria-live="polite">
+      <span class="eyebrow">Dit resultat</span>
+      <div class="score-badge" id="finalScore"></div>
+      <h2 id="levelTitle"></h2>
+      <p id="levelText"></p>
+
+      <div class="result-section">
+        <h3>Din anbefaling</h3>
+        <div id="recommendation"></div>
+      </div>
+
+      <div class="result-section">
+        <h3>Tre konkrete næste skridt</h3>
+
+        <h4>1. Find en egnet opgave</h4>
+        <p>Skriv tre opgaver ned, som du gentager i din hverdag. Vælg den opgave, der:</p>
+        <ul>
+          <li>består af flere trin</li>
+          <li>tager unødigt meget tid</li>
+          <li>har et tydeligt slutresultat</li>
+          <li>er let at kontrollere bagefter</li>
+        </ul>
+
+        <h4>2. Beskriv en enkel arbejdsgang</h4>
+        <p>Del opgaven op i mindre trin. Eksempel:</p>
+        <ol>
+          <li>Indsaml information</li>
+          <li>Sortér informationen</li>
+          <li>Sammenlign muligheder</li>
+          <li>Lav et udkast</li>
+          <li>Bed om min godkendelse</li>
+        </ol>
+
+        <h4>3. Gennemfør et sikkert forsøg</h4>
+        <p>Afprøv opgaven med information, der ikke er fortrolig eller følsom. Kontrollér derefter:</p>
+        <ul>
+          <li>Var instruktionen tydelig?</li>
+          <li>Blev alle trin gennemført?</li>
+          <li>Var resultatet korrekt?</li>
+          <li>Hvor skulle du selv gribe ind?</li>
+          <li>Hvad skal ændres næste gang?</li>
+        </ul>
+      </div>
+
+      <div class="result-section">
+        <h3>Prompt, du kan kopiere ind i ChatGPT</h3>
+        <div class="prompt-box" id="promptBox">Jeg vil gerne lære at bruge AI-agenter i min hverdag.
+
+Min erfaring med AI er:
+[Beskriv kort din erfaring]
+
+En opgave, jeg ofte bruger tid på, er:
+[Beskriv opgaven]
+
+Hjælp mig med at vurdere, om opgaven er egnet til en AI-agent.
+
+Gør følgende:
+
+1. Forklar kort, hvorfor opgaven er eller ikke er egnet.
+2. Del opgaven op i konkrete trin.
+3. Fortæl, hvilke oplysninger agenten skal bruge.
+4. Peg på mulige fejl og risici.
+5. Fortæl, hvilke trin jeg selv bør kontrollere eller godkende.
+6. Lav til sidst en enkel instruktion, jeg kan bruge til at afprøve opgaven i ChatGPT.
+
+Undlad at gætte på oplysninger, jeg ikke har givet dig. Stil spørgsmål, hvis der mangler vigtig information.</div>
+        <div class="actions" style="justify-content:flex-start;">
+          <button class="btn btn-secondary" id="copyBtn">Kopiér prompt</button>
+        </div>
+        <div class="copy-status" id="copyStatus"></div>
+      </div>
+
+      <div class="result-section">
+        <button class="btn btn-primary" id="restartBtn">Tag quizzen igen</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        question: "Hvad er den vigtigste forskel på en almindelig AI-chat og en AI-agent?",
+        answers: [
+          {
+            label: "A",
+            text: "En AI-agent skriver altid længere svar end en almindelig AI-chat",
+            points: 0,
+            feedback: "Ikke helt. Længden på svaret afgør ikke, om der er tale om en AI-agent. En almindelig AI-chat kan også skrive både korte og lange svar."
+          },
+          {
+            label: "B",
+            text: "En AI-agent kan arbejde mod et mål og gennemføre flere sammenhængende trin",
+            points: 2,
+            feedback: "Korrekt. En AI-agent kan typisk planlægge og udføre flere trin for at nå et mål. Det kan eksempelvis være at undersøge muligheder, sammenligne resultater og foreslå en handling."
+          },
+          {
+            label: "C",
+            text: "En AI-agent er en fysisk robot med kunstig intelligens",
+            points: 0,
+            feedback: "Ikke helt. En AI-agent er normalt software og behøver ikke være forbundet med en fysisk robot."
+          }
+        ]
+      },
+      {
+        question: "Hvilken opgave er bedst egnet til en AI-agent?",
+        answers: [
+          {
+            label: "A",
+            text: "At finde på en overskrift til en kort tekst",
+            points: 1,
+            feedback: "Det kan AI sagtens hjælpe med, men opgaven kræver normalt kun ét enkelt svar og behøver derfor ikke en egentlig agent."
+          },
+          {
+            label: "B",
+            text: "At skrive ordet “tak” på fem forskellige måder",
+            points: 0,
+            feedback: "Det er en meget enkel opgave, som en almindelig AI-chat kan løse direkte."
+          },
+          {
+            label: "C",
+            text: "At undersøge flere muligheder, sammenligne dem og komme med en anbefaling",
+            points: 2,
+            feedback: "Korrekt. Opgaven består af flere trin og har et tydeligt mål. Det gør den velegnet til en AI-agent."
+          }
+        ]
+      },
+      {
+        question: "Hvad bør du gøre, før du beder en AI-agent løse en opgave?",
+        answers: [
+          {
+            label: "A",
+            text: "Beskrive målet, rammerne og det ønskede resultat tydeligt",
+            points: 2,
+            feedback: "Korrekt. Jo tydeligere du beskriver mål, krav og begrænsninger, desto større er sandsynligheden for et brugbart resultat."
+          },
+          {
+            label: "B",
+            text: "Lade agenten gætte, hvad du har brug for",
+            points: 0,
+            feedback: "Det giver ofte upræcise eller irrelevante resultater. AI-agenten bør have en klar opgave og tydelige rammer."
+          },
+          {
+            label: "C",
+            text: "Skrive så få oplysninger som muligt",
+            points: 0,
+            feedback: "Korte instruktioner kan fungere til enkle opgaver, men en agent har ofte brug for mere kontekst for at kunne gennemføre flere trin korrekt."
+          }
+        ]
+      },
+      {
+        question: "Hvordan bør du forholde dig til resultatet fra en AI-agent?",
+        answers: [
+          {
+            label: "A",
+            text: "Du kan altid stole på resultatet, fordi agenten har kontrolleret det",
+            points: 0,
+            feedback: "Nej. En AI-agent kan tage fejl, overse information eller bruge upålidelige kilder. Resultatet bør vurderes kritisk."
+          },
+          {
+            label: "B",
+            text: "Du bør kontrollere vigtige oplysninger og godkende resultatet, før du bruger det",
+            points: 2,
+            feedback: "Korrekt. Du har stadig ansvaret for den endelige beslutning. Kontrollér især fakta, beregninger, personoplysninger og anbefalinger med væsentlige konsekvenser."
+          },
+          {
+            label: "C",
+            text: "Du bør aldrig bruge det resultat, en AI-agent giver dig",
+            points: 0,
+            feedback: "Det er for forsigtigt. AI-agenter kan være meget nyttige, når opgaven er tydeligt defineret, og resultatet bliver vurderet og kontrolleret."
+          }
+        ]
+      },
+      {
+        question: "Hvad er den bedste måde at komme i gang med AI-agenter på?",
+        answers: [
+          {
+            label: "A",
+            text: "Starte med en lille, konkret og overskuelig opgave",
+            points: 2,
+            feedback: "Korrekt. En afgrænset opgave gør det lettere at vurdere resultatet, justere instruktionen og lære, hvordan agenten arbejder."
+          },
+          {
+            label: "B",
+            text: "Give agenten adgang til alle dine oplysninger med det samme",
+            points: 0,
+            feedback: "Det er ikke nødvendigt og kan skabe problemer med datasikkerhed og privatliv. Del kun de oplysninger, der er nødvendige for opgaven."
+          },
+          {
+            label: "C",
+            text: "Starte med din vigtigste og mest risikofyldte arbejdsopgave",
+            points: 0,
+            feedback: "Det er bedre at begynde med en opgave, hvor en fejl ikke får alvorlige konsekvenser. Derefter kan du gradvist udvide anvendelsen."
+          }
+        ]
+      }
+    ];
+
+    const levels = [
+      {
+        min: 0,
+        max: 3,
+        title: "Begynder",
+        text: "Du er i begyndelsen af din læring om AI-agenter. Du har muligvis allerede prøvet almindelig AI-chat, men forskellen mellem en chat og en agent er endnu ikke helt tydelig. Dit næste skridt bør være at undersøge, hvilke opgaver der kræver flere trin, og hvordan du beskriver et tydeligt mål.",
+        recommendation: `
+          <p>Vælg én tilbagevendende hverdagsopgave, og beskriv:</p>
+          <ol>
+            <li>Hvad du gerne vil opnå</li>
+            <li>Hvilke oplysninger der skal bruges</li>
+            <li>Hvilket resultat du ønsker</li>
+          </ol>
+          <p>Et eksempel kan være at planlægge en uges måltider, undersøge en rejse eller strukturere en arbejdsopgave.</p>
+        `
+      },
+      {
+        min: 4,
+        max: 7,
+        title: "Godt på vej",
+        text: "Du har en grundlæggende forståelse af, hvad AI-agenter kan bruges til. Du kan sandsynligvis genkende opgaver, hvor AI skal gennemføre flere trin. Du bør nu øve dig i at skrive tydelige instruktioner og i at kontrollere kvaliteten af agentens arbejde.",
+        recommendation: `
+          <p>Prøv at give ChatGPT en opgave med tre tydelige faser:</p>
+          <ol>
+            <li>Undersøg mulighederne</li>
+            <li>Sammenlign dem ud fra faste kriterier</li>
+            <li>Giv en begrundet anbefaling</li>
+          </ol>
+          <p>Bed samtidig AI’en om at markere manglende oplysninger og undgå at gætte.</p>
+        `
+      },
+      {
+        min: 8,
+        max: 10,
+        title: "Klar til næste skridt",
+        text: "Du har en god forståelse af AI-agenters muligheder og begrænsninger. Du ved, at en agent skal have et tydeligt mål, relevante rammer og menneskelig kontrol. Du er klar til at afprøve mere strukturerede arbejdsgange og eventuelt gentagne opgaver.",
+        recommendation: `
+          <p>Byg en lille agentbaseret arbejdsgang til en opgave, du udfører jævnligt. Beskriv:</p>
+          <ol>
+            <li>Hvad der starter opgaven</li>
+            <li>Hvilke trin agenten skal gennemføre</li>
+            <li>Hvornår agenten skal spørge dig om godkendelse</li>
+            <li>Hvordan det færdige resultat skal præsenteres</li>
+          </ol>
+          <p>Start uden følsomme oplysninger og afprøv arbejdsgangen på et område, hvor du let kan kontrollere resultatet.</p>
+        `
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+
+    const intro = document.getElementById("intro");
+    const quizArea = document.getElementById("quizArea");
+    const resultArea = document.getElementById("resultArea");
+    const startBtn = document.getElementById("startBtn");
+    const questionNumber = document.getElementById("questionNumber");
+    const questionText = document.getElementById("questionText");
+    const answersEl = document.getElementById("answers");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+    const progressText = document.getElementById("progressText");
+    const progressBar = document.getElementById("progressBar");
+    const scoreText = document.getElementById("scoreText");
+    const finalScore = document.getElementById("finalScore");
+    const levelTitle = document.getElementById("levelTitle");
+    const levelText = document.getElementById("levelText");
+    const recommendation = document.getElementById("recommendation");
+    const restartBtn = document.getElementById("restartBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const copyStatus = document.getElementById("copyStatus");
+    const promptBox = document.getElementById("promptBox");
+
+    function renderQuestion() {
+      answered = false;
+      feedbackEl.className = "feedback";
+      feedbackEl.innerHTML = "";
+      nextBtn.classList.add("hidden");
+
+      const q = questions[currentQuestion];
+      questionNumber.textContent = `Spørgsmål ${currentQuestion + 1}`;
+      questionText.textContent = q.question;
+      progressText.textContent = `Spørgsmål ${currentQuestion + 1} af ${questions.length}`;
+      progressBar.style.width = `${(currentQuestion / questions.length) * 100}%`;
+      scoreText.textContent = `Point: ${score}`;
+
+      answersEl.innerHTML = "";
+
+      q.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.className = "answer-btn";
+        button.innerHTML = `<span class="answer-letter">${answer.label}</span>${answer.text}`;
+        button.addEventListener("click", () => selectAnswer(index, button));
+        answersEl.appendChild(button);
+      });
+    }
+
+    function selectAnswer(index, button) {
+      if (answered) return;
+      answered = true;
+
+      const selected = questions[currentQuestion].answers[index];
+      score += selected.points;
+
+      [...answersEl.children].forEach(btn => {
+        btn.disabled = true;
+        btn.classList.remove("selected");
+      });
+      button.classList.add("selected");
+
+      const feedbackType =
+        selected.points === 2 ? "good" :
+        selected.points === 1 ? "partial" : "bad";
+
+      const heading =
+        selected.points === 2 ? "Rigtigt svar" :
+        selected.points === 1 ? "Delvist relevant" : "Ikke helt";
+
+      feedbackEl.className = `feedback show ${feedbackType}`;
+      feedbackEl.innerHTML = `<strong>${heading} · ${selected.points} point</strong>${selected.feedback}`;
+
+      scoreText.textContent = `Point: ${score}`;
+      progressBar.style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+
+      nextBtn.textContent =
+        currentQuestion === questions.length - 1 ? "Se dit resultat" : "Næste spørgsmål";
+      nextBtn.classList.remove("hidden");
+    }
+
+    function showResult() {
+      quizArea.classList.add("hidden");
+      resultArea.classList.remove("hidden");
+
+      const level = levels.find(l => score >= l.min && score <= l.max);
+
+      finalScore.textContent = `${score} ud af 10 point`;
+      levelTitle.textContent = level.title;
+      levelText.textContent = level.text;
+      recommendation.innerHTML = level.recommendation;
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    startBtn.addEventListener("click", () => {
+      intro.classList.add("hidden");
+      quizArea.classList.remove("hidden");
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (!answered) return;
+
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        showResult();
+      }
+    });
+
+    restartBtn.addEventListener("click", () => {
+      currentQuestion = 0;
+      score = 0;
+      answered = false;
+      resultArea.classList.add("hidden");
+      quizArea.classList.remove("hidden");
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(promptBox.textContent);
+        copyStatus.textContent = "Prompten er kopieret.";
+      } catch {
+        copyStatus.textContent = "Kunne ikke kopiere automatisk. Markér teksten og kopiér den manuelt.";
+      }
+    });
+  </script>
+</body>
+</html>
